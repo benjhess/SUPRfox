@@ -1,0 +1,63 @@
+{
+ "load": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  }
+ },
+ "model": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+  }
+ },
+ "text": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "model",
+    1
+   ],
+   "text": "umbrella"
+  }
+ },
+ "sel": {
+  "class_type": "SAM3_Detect",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "image": [
+    "load",
+    0
+   ],
+   "threshold": 0.5,
+   "refine_iterations": 2,
+   "individual_masks": false,
+   "conditioning": [
+    "text",
+    0
+   ]
+  }
+ },
+ "img": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "sel",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "img",
+    0
+   ],
+   "filename_prefix": "suprfox/select_object"
+  }
+ }
+}

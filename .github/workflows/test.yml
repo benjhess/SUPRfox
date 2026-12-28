@@ -1,0 +1,45 @@
+# The tests need neither a graphics card nor models: tests/fake_comfy.py plays ComfyUI.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  all:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: ffmpeg on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: ffmpeg on macOS
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: ffmpeg on Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --no-progress -y
+      - run: python -m pip install aiohttp pillow numpy
+      - run: python -W ignore::ResourceWarning -m unittest discover -s tests -t .
+
+  oldest-python:
+    name: installer with Python 3.9
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.9"
+      - run: python -W ignore::ResourceWarning -m unittest tests.test_installer tests.test_catalog tests.test_defaults tests.test_errors

@@ -1,0 +1,164 @@
+{
+ "unet": {
+  "inputs": {
+   "unet_name": "flux3-image-klein-bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Klein Model"
+  }
+ },
+ "clip": {
+  "inputs": {
+   "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+   "type": "flux3",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Klein Text Encoder"
+  }
+ },
+ "vae": {
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Klein VAE"
+  }
+ },
+ "pos": {
+  "inputs": {
+   "text": "PROMPT",
+   "clip": [
+    "clip",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "sampler": {
+  "inputs": {
+   "seed": 1,
+   "steps": 16,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "refs",
+    0
+   ],
+   "negative": [
+    "refs",
+    1
+   ],
+   "latent_image": [
+    "refs",
+    2
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "Sampler"
+  }
+ },
+ "decode": {
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "Decode"
+  }
+ },
+ "save": {
+  "inputs": {
+   "filename_prefix": "suprfox/klein_edit",
+   "images": [
+    "decode",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save Image"
+  }
+ },
+ "refs": {
+  "inputs": {
+   "resolution": "resize",
+   "resolution.megapixels": 1.0,
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg_zero",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "images.image0": [
+    "ref0",
+    0
+   ],
+   "images.image1": [
+    "ref1",
+    0
+   ]
+  },
+  "class_type": "ReferenceMultiLatent",
+  "_meta": {
+   "title": "References"
+  }
+ },
+ "neg_zero": {
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ]
+  },
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Negative Zero"
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  },
+  "_meta": {
+   "title": "Reference 0"
+  }
+ },
+ "ref1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "other.png"
+  },
+  "_meta": {
+   "title": "Reference 1"
+  }
+ }
+}

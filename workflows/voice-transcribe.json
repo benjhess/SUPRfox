@@ -1,0 +1,61 @@
+{
+ "ref": {
+  "class_type": "Drama3LoadReferenceAudio",
+  "inputs": {
+   "audio": "sound.wav",
+   "trim": true,
+   "length": "20 s"
+  }
+ },
+ "asr": {
+  "class_type": "Qwen3ASRLoader",
+  "inputs": {
+   "model_name": "qwen3_asr_1.7b_bf16.safetensors"
+  }
+ },
+ "tr": {
+  "class_type": "Qwen3ASRTranscribe",
+  "inputs": {
+   "model": [
+    "asr",
+    0
+   ],
+   "audio": [
+    "ref",
+    0
+   ],
+   "language": "auto",
+   "context": "",
+   "max_new_tokens": 4096
+  }
+ },
+ "heard": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "tr",
+    0
+   ]
+  }
+ },
+ "lang": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "tr",
+    1
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "ref",
+    0
+   ],
+   "filename_prefix": "suprfox/drama3_voice",
+   "format": "flac"
+  }
+ }
+}

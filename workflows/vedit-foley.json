@@ -1,0 +1,77 @@
+{
+ "src": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "small.mp4"
+  },
+  "_meta": {
+   "title": "Source Video"
+  }
+ },
+ "srcc": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "src",
+    0
+   ]
+  }
+ },
+ "mm": {
+  "class_type": "MMAudioModelLoader",
+  "inputs": {
+   "mmaudio_model": "mmaudio_large_44k_v2_fp16.safetensors",
+   "base_precision": "fp16"
+  }
+ },
+ "fu": {
+  "class_type": "MMAudioFeatureUtilsLoader",
+  "inputs": {
+   "vae_model": "mmaudio_vae_44k_fp16.safetensors",
+   "synchformer_model": "mmaudio_synchformer_fp16.safetensors",
+   "clip_model": "apple_DFN5B-CLIP-ViT-H-14-384_fp16.safetensors",
+   "mode": "44k",
+   "precision": "fp16"
+  }
+ },
+ "gen": {
+  "class_type": "SuprfoxMMAudioSampler",
+  "_meta": {
+   "title": "Foley"
+  },
+  "inputs": {
+   "mmaudio_model": [
+    "mm",
+    0
+   ],
+   "feature_utils": [
+    "fu",
+    0
+   ],
+   "images": [
+    "srcc",
+    0
+   ],
+   "fps": 24.0,
+   "duration": 5.0,
+   "steps": 25,
+   "cfg": 4.5,
+   "seed": 1,
+   "prompt": "",
+   "negative_prompt": "music, speech, voices, singing",
+   "mask_away_clip": false,
+   "force_offload": true
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "gen",
+    0
+   ],
+   "filename_prefix": "suprfox/vedit_foley",
+   "format": "flac"
+  }
+ }
+}

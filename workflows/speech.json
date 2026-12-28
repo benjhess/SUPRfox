@@ -1,0 +1,88 @@
+{
+ "load": {
+  "class_type": "Drama3Loader",
+  "inputs": {
+   "model_name": "drama3_w4a8experts_bf16.safetensors",
+   "experts": "in VRAM",
+   "expert_cache_gb": 0.0,
+   "second_gpu": "none",
+   "split_layer": 0,
+   "pin_experts": true
+  }
+ },
+ "codec": {
+  "class_type": "Drama3CodecLoader",
+  "inputs": {
+   "codec_name": "drama3_codec.safetensors"
+  }
+ },
+ "ref0": {
+  "class_type": "Drama3LoadReferenceAudio",
+  "inputs": {
+   "audio": "sound.wav",
+   "trim": false,
+   "length": "20 s"
+  }
+ },
+ "enc0": {
+  "class_type": "Drama3EncodeVoice",
+  "inputs": {
+   "codec": [
+    "codec",
+    0
+   ],
+   "audio": [
+    "ref0",
+    0
+   ],
+   "transcript": "WORDING OF THE SAMPLE"
+  }
+ },
+ "gen": {
+  "class_type": "Drama3Generate",
+  "inputs": {
+   "model": [
+    "load",
+    0
+   ],
+   "text": "TEXT",
+   "seed": 1,
+   "temperature": 1.0,
+   "top_p": 0.9,
+   "top_k": 0,
+   "max_frames": 0,
+   "split_long_text": true,
+   "speakers": "one take per line",
+   "voice_guidance": 0.0,
+   "voices.voice0": [
+    "enc0",
+    0
+   ]
+  }
+ },
+ "decode": {
+  "class_type": "Drama3Decode",
+  "inputs": {
+   "codec": [
+    "codec",
+    0
+   ],
+   "codes": [
+    "gen",
+    0
+   ],
+   "shorten_long_pauses": true
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "suprfox/drama3_speech",
+   "format": "flac"
+  }
+ }
+}

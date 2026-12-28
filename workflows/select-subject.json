@@ -1,0 +1,47 @@
+{
+ "load": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  }
+ },
+ "model": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet_v2_dis5k_bf16.safetensors"
+  }
+ },
+ "sel": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "model",
+    0
+   ],
+   "image": [
+    "load",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "img": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "sel",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "img",
+    0
+   ],
+   "filename_prefix": "suprfox/select_subject"
+  }
+ }
+}

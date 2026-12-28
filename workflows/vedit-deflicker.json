@@ -1,0 +1,68 @@
+{
+ "src": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "part.mp4"
+  },
+  "_meta": {
+   "title": "Source Video"
+  }
+ },
+ "srcc": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "src",
+    0
+   ]
+  }
+ },
+ "of": {
+  "class_type": "OpticalFlowLoader",
+  "inputs": {
+   "model_name": "raft_large_C_T_SKHT_V2-ff5fadd5.safetensors"
+  }
+ },
+ "fx": {
+  "class_type": "VideoDeflicker",
+  "inputs": {
+   "optical_flow": [
+    "of",
+    0
+   ],
+   "images": [
+    "srcc",
+    0
+   ],
+   "strength": 1.0,
+   "direction": "bidirectional",
+   "threshold": 0.1
+  }
+ },
+ "cv": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "fx",
+    0
+   ],
+   "fps": 24.0,
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "cv",
+    0
+   ],
+   "filename_prefix": "suprfox/vedit_deflicker_00",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

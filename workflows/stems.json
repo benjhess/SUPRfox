@@ -1,0 +1,51 @@
+{
+ "src": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "audio.flac"
+  }
+ },
+ "split": {
+  "class_type": "SuprfoxSplitStems",
+  "inputs": {
+   "audio": [
+    "src",
+    0
+   ],
+   "model": "film"
+  }
+ },
+ "save_speech": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "split",
+    0
+   ],
+   "filename_prefix": "suprfox/stems_speech",
+   "format": "flac"
+  }
+ },
+ "save_music": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "split",
+    1
+   ],
+   "filename_prefix": "suprfox/stems_music",
+   "format": "flac"
+  }
+ },
+ "save_effects": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "split",
+    2
+   ],
+   "filename_prefix": "suprfox/stems_effects",
+   "format": "flac"
+  }
+ }
+}

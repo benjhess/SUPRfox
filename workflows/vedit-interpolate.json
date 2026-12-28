@@ -1,0 +1,66 @@
+{
+ "src": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "part.mp4"
+  },
+  "_meta": {
+   "title": "Source Video"
+  }
+ },
+ "srcc": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "src",
+    0
+   ]
+  }
+ },
+ "im": {
+  "class_type": "FrameInterpolationModelLoader",
+  "inputs": {
+   "model_name": "film_net_fp16.safetensors"
+  }
+ },
+ "fx": {
+  "class_type": "FrameInterpolate",
+  "inputs": {
+   "interp_model": [
+    "im",
+    0
+   ],
+   "images": [
+    "srcc",
+    0
+   ],
+   "multiplier": 2
+  }
+ },
+ "cv": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "fx",
+    0
+   ],
+   "fps": 48.0,
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "cv",
+    0
+   ],
+   "filename_prefix": "suprfox/vedit_interpolate_00",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

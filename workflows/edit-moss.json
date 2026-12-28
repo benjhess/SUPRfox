@@ -1,0 +1,193 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_image_sft_bf16.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_int8_convrot.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "lora0": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "lora_name": "moss_image_edit_lora_rank_64_bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  },
+  "_meta": {
+   "title": "Reference 1"
+  }
+ },
+ "fit": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "ref0",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 16
+  }
+ },
+ "fitsize": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "fit",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "fitsize",
+    0
+   ],
+   "height": [
+    "fitsize",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "scaled0": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "ref0",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 16
+  }
+ },
+ "pos": {
+  "class_type": "TextEncodeMOSSImageEdit",
+  "inputs": {
+   "images.image_0": [
+    "scaled0",
+    0
+   ],
+   "clip": [
+    "clip",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "prompt": "PROMPT",
+   "edit_format": "Moss-Image-Edit",
+   "image_strength": 1.0
+  }
+ },
+ "neg": {
+  "class_type": "TextEncodeMOSSImageEdit",
+  "inputs": {
+   "images.image_0": [
+    "scaled0",
+    0
+   ],
+   "clip": [
+    "clip",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "prompt": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact",
+   "edit_format": "Moss-Image-Edit",
+   "image_strength": 1.0
+  }
+ },
+ "slg": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "model": [
+    "lora0",
+    0
+   ],
+   "double_layers": "",
+   "single_layers": "22",
+   "start_percent": 0.0,
+   "end_percent": 1.0
+  }
+ },
+ "sampler": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 1,
+   "steps": 30,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1,
+   "model": [
+    "slg",
+    0
+   ],
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ]
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "suprfox/moss_edit"
+  }
+ }
+}

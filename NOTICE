@@ -1,0 +1,11 @@
+SUPRfox
+Copyright 2026 Benjamin Hesse
+
+This program is free software: you can redistribute it and/or modify it under the terms
+of the GNU Affero General Public License as published by the Free Software Foundation,
+version 3. It comes without any warranty. The full text is in LICENSE.
+
+This repository contains work by others under their own licenses: the source separation
+model Bandit v2 (Apache-2.0 and MIT), workflow graphs and prompt templates from
+Comfy-Org/workflow_templates (MIT) and three fonts (SIL Open Font License 1.1).
+THIRD_PARTY.md lists them, and also what is only downloaded during the installation.

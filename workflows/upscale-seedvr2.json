@@ -1,0 +1,132 @@
+{
+ "load": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  }
+ },
+ "resize": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "load",
+    0
+   ],
+   "resize_type": "scale by multiplier",
+   "resize_type.multiplier": 2.0,
+   "scale_method": "lanczos"
+  }
+ },
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_7b_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "pre": {
+  "class_type": "SeedVR2Preprocess",
+  "inputs": {
+   "resized_images": [
+    "resize",
+    0
+   ]
+  }
+ },
+ "enc": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "pre",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "cond": {
+  "class_type": "SeedVR2Conditioning",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "vae_conditioning": [
+    "enc",
+    0
+   ]
+  }
+ },
+ "sampler": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "cond",
+    0
+   ],
+   "negative": [
+    "cond",
+    1
+   ],
+   "latent_image": [
+    "enc",
+    0
+   ],
+   "seed": 1,
+   "steps": 1,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "dec": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "post": {
+  "class_type": "SeedVR2PostProcessing",
+  "inputs": {
+   "images": [
+    "dec",
+    0
+   ],
+   "original_resized_images": [
+    "resize",
+    0
+   ],
+   "color_correction_method": "lab"
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "post",
+    0
+   ],
+   "filename_prefix": "suprfox/seedvr2_upscale"
+  }
+ }
+}

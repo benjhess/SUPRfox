@@ -1,0 +1,269 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_bf16.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  },
+  "_meta": {
+   "title": "Reference 1"
+  }
+ },
+ "fit": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "ref0",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 32
+  }
+ },
+ "enc": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "prompt": "PROMPT",
+   "negative_prompt": "",
+   "resolution": 1024,
+   "images.image_1": [
+    "ref0",
+    0
+   ]
+  }
+ },
+ "cache": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "sampler": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 1,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "cache",
+    0
+   ],
+   "positive": [
+    "enc",
+    0
+   ],
+   "negative": [
+    "enc",
+    1
+   ],
+   "latent_image": [
+    "nmask",
+    0
+   ]
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "rgb": {
+  "class_type": "SplitImageWithAlpha",
+  "inputs": {
+   "image": [
+    "decode",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "comp",
+    0
+   ],
+   "filename_prefix": "suprfox/qwen_inpaint"
+  }
+ },
+ "mimg": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "mask.png"
+  },
+  "_meta": {
+   "title": "Mask"
+  }
+ },
+ "mfit": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "mimg",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "fit",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "bilinear"
+  }
+ },
+ "mask": {
+  "class_type": "ImageToMask",
+  "inputs": {
+   "image": [
+    "mfit",
+    0
+   ],
+   "channel": "red"
+  }
+ },
+ "mgrow": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "mask",
+    0
+   ],
+   "expand": 12,
+   "tapered_corners": true
+  }
+ },
+ "enclat": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "fit",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "nmask": {
+  "class_type": "SetLatentNoiseMask",
+  "inputs": {
+   "samples": [
+    "enclat",
+    0
+   ],
+   "mask": [
+    "mgrow",
+    0
+   ]
+  }
+ },
+ "mblur": {
+  "class_type": "ImageBlur",
+  "inputs": {
+   "image": [
+    "mgrow",
+    0
+   ],
+   "blur_radius": 12,
+   "sigma": 6.0
+  }
+ },
+ "msoft": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "mblur",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "ref0",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "bilinear"
+  }
+ },
+ "resfull": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "rgb",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "ref0",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "lanczos"
+  }
+ },
+ "comp": {
+  "class_type": "ImageCompositeMasked",
+  "inputs": {
+   "destination": [
+    "ref0",
+    0
+   ],
+   "source": [
+    "resfull",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "resize_source": false,
+   "mask": [
+    "msoft",
+    0
+   ]
+  }
+ }
+}

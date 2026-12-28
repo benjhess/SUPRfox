@@ -1,0 +1,112 @@
+{
+ "vid": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "select_source.mp4"
+  }
+ },
+ "comp": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "vid",
+    0
+   ]
+  }
+ },
+ "sam": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+  }
+ },
+ "f0": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "comp",
+    0
+   ],
+   "batch_index": 0,
+   "length": 1
+  }
+ },
+ "txt": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "sam",
+    1
+   ],
+   "text": "umbrella"
+  }
+ },
+ "trk": {
+  "class_type": "SAM3_VideoTrack",
+  "inputs": {
+   "images": [
+    "comp",
+    0
+   ],
+   "model": [
+    "sam",
+    0
+   ],
+   "detection_threshold": 0.5,
+   "max_objects": 6,
+   "detect_interval": 1,
+   "conditioning": [
+    "txt",
+    0
+   ]
+  }
+ },
+ "msk": {
+  "class_type": "SAM3_TrackToMask",
+  "inputs": {
+   "track_data": [
+    "trk",
+    0
+   ],
+   "object_indices": ""
+  }
+ },
+ "img": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "msk",
+    0
+   ]
+  }
+ },
+ "cv": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "img",
+    0
+   ],
+   "fps": [
+    "comp",
+    2
+   ],
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "cv",
+    0
+   ],
+   "filename_prefix": "suprfox/vmask_a",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

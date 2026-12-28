@@ -1,0 +1,80 @@
+{
+ "src": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "part.mp4"
+  },
+  "_meta": {
+   "title": "Source Video"
+  }
+ },
+ "srcc": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "src",
+    0
+   ]
+  }
+ },
+ "fill": {
+  "class_type": "SuprfoxScreenFill",
+  "_meta": {
+   "title": "Screen Fill"
+  },
+  "inputs": {
+   "images": [
+    "srcc",
+    0
+   ],
+   "insert": [
+    "ins",
+    0
+   ],
+   "fit": "cover",
+   "rotate": 0,
+   "timing": "hold",
+   "key_color": "auto",
+   "tolerance": 0.5,
+   "gloss": 0.5,
+   "brightness": 1.0,
+   "smooth": 0.8,
+   "aspect": 0.0
+  }
+ },
+ "cv": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "fill",
+    0
+   ],
+   "fps": 24.0,
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "cv",
+    0
+   ],
+   "filename_prefix": "suprfox/vedit_screen_00",
+   "format": "auto",
+   "codec": "auto"
+  }
+ },
+ "ins": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  },
+  "_meta": {
+   "title": "Insert Image"
+  }
+ }
+}

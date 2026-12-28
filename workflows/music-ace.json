@@ -1,0 +1,156 @@
+{
+ "ckpt": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+  }
+ },
+ "abc": {
+  "class_type": "AceMusicFlashGenerateABC",
+  "inputs": {
+   "clip": [
+    "ckpt",
+    1
+   ],
+   "caption": "STYLE",
+   "lyrics": "[Verse]\nThe harbor lights are fading\n\n[Chorus]\nSail on",
+   "duration": 120.0,
+   "seed": 1,
+   "max_abc_tokens": 8192,
+   "plan_mode": "generate",
+   "plan_mode.plan_temperature": 1.0,
+   "plan_mode.plan_top_k": 30,
+   "plan_mode.plan_top_p": 0.9,
+   "plan_mode.plan_repetition_penalty": 1.0,
+   "plan_mode.plan_penalty_window": 0,
+   "abc_temperature": 0.7,
+   "abc_top_k": 30,
+   "abc_top_p": 0.9,
+   "abc_repetition_penalty": 1.005,
+   "abc_penalty_window": 100,
+   "loop_depth": 2
+  }
+ },
+ "score": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "abc",
+    0
+   ]
+  }
+ },
+ "plan": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "abc",
+    1
+   ]
+  }
+ },
+ "music": {
+  "class_type": "TextEncodeAceMusicFlash",
+  "inputs": {
+   "clip": [
+    "ckpt",
+    1
+   ],
+   "caption": "STYLE",
+   "lyrics": "[Verse]\nThe harbor lights are fading\n\n[Chorus]\nSail on",
+   "duration": 120.0,
+   "seed": 1,
+   "use_abc": false,
+   "abc": [
+    "abc",
+    0
+   ],
+   "music_temperature": 1.0,
+   "music_top_k": 100,
+   "music_top_p": 0.95,
+   "music_repetition_penalty": 1.2,
+   "music_penalty_window": 50,
+   "plan_mode": "use supplied plan",
+   "plan_mode.plan": [
+    "abc",
+    1
+   ],
+   "abc_temperature": 0.7,
+   "abc_top_k": 30,
+   "abc_top_p": 0.9,
+   "abc_repetition_penalty": 1.005,
+   "abc_penalty_window": 100,
+   "loop_depth": 2
+  }
+ },
+ "neg": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "music",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyAceMusicFlashLatentAudio",
+  "inputs": {
+   "seconds": [
+    "music",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "sample": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "ckpt",
+    0
+   ],
+   "positive": [
+    "music",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ],
+   "seed": 1,
+   "steps": 15,
+   "cfg": 1.0,
+   "sampler_name": "ab3",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "sample",
+    0
+   ],
+   "vae": [
+    "ckpt",
+    2
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "suprfox/aceflash_music",
+   "format": "flac"
+  }
+ }
+}

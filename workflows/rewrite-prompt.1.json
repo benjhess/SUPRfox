@@ -1,0 +1,42 @@
+{
+ "w_clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_int8_convrot.safetensors",
+   "type": "minimax",
+   "device": "default"
+  }
+ },
+ "w_out": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "w_gen",
+    0
+   ]
+  }
+ },
+ "w_gen": {
+  "class_type": "TextGenerateV2",
+  "inputs": {
+   "clip": [
+    "w_clip",
+    0
+   ],
+   "prompt": "User wish: PROMPT\nWrite the prompt.",
+   "max_length": 320,
+   "sampling_mode": "on",
+   "sampling_mode.temperature": 0.4,
+   "sampling_mode.top_k": 40,
+   "sampling_mode.top_p": 0.9,
+   "sampling_mode.min_p": 0.05,
+   "sampling_mode.repetition_penalty": 1.05,
+   "sampling_mode.presence_penalty": 0,
+   "sampling_mode.seed": 1,
+   "thinking": false,
+   "use_default_template": true,
+   "mtp": "auto",
+   "system_prompt": "You turn a user's wish into a prompt for a generative AI model. The wish may be written in German or any other language and may be very short. Write the prompt in English: translate every word of the wish, no word of another language remains outside quotation marks. Keep every concrete detail the user gives. Add only what the prompt format asks for, and never add people, things or events the user did not ask for. Words that are to be spoken, sung or shown as written text stay exactly as the user wrote them, in their original language, inside double quotes. Tags in angle brackets such as <Picture 1>, <Video 1>, <Audio 1>, <ref_image_0> or <image1> stay unchanged. Reply with the prompt only: no explanation, no heading, no quotes around it.\nThe model creates one still image from a description. Write one flowing paragraph of 40 to 90 words that describes what is seen: the subject and what it does, its look, the setting, composition and camera angle, the light and the mood, and the visual style if the user names one (photo, illustration, 3D render ...). Without a named style write it as a photograph. Describe, do not command.\nExample wish: ein alter Fischer flickt sein Netz im Hafen, Morgenlicht\nExample prompt: A weathered old fisherman sits on a wooden crate at a small harbor and mends a green fishing net with rough, practiced hands. He wears a dark wool cap and a faded blue sweater. Behind him small boats rock at the quay. Soft golden morning light falls from the side and catches the mist over the water. Medium shot at eye level, shallow depth of field, natural color photograph."
+  }
+ }
+}

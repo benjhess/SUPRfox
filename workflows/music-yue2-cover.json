@@ -1,0 +1,136 @@
+{
+ "ckpt": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "yue2_3b_bf16.safetensors"
+  }
+ },
+ "src": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "sound.wav"
+  }
+ },
+ "enc": {
+  "class_type": "AudioEncoderLoader",
+  "inputs": {
+   "audio_encoder_name": "sheetsage2_bf16.safetensors"
+  }
+ },
+ "abc": {
+  "class_type": "SheetSage2AudioToABC",
+  "inputs": {
+   "audio_encoder": [
+    "enc",
+    0
+   ],
+   "audio": [
+    "src",
+    0
+   ],
+   "mode": "full"
+  }
+ },
+ "score": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "abc",
+    0
+   ]
+  }
+ },
+ "music": {
+  "class_type": "YuE2GenerateMusic",
+  "inputs": {
+   "clip": [
+    "ckpt",
+    1
+   ],
+   "style": "STYLE",
+   "lyrics": "[Verse]\nThe harbor lights are fading\n\n[Chorus]\nSail on",
+   "abc": [
+    "abc",
+    0
+   ],
+   "seed": 1,
+   "mode": "full",
+   "max_duration": 120.0,
+   "temperature": 1.0,
+   "top_p": 0.95,
+   "top_k": 100,
+   "repetition_penalty": 1.2,
+   "cfg_scale": 1.0
+  }
+ },
+ "neg": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "music",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyYuE2LatentAudio",
+  "inputs": {
+   "seconds": [
+    "music",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "sample": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "ckpt",
+    0
+   ],
+   "positive": [
+    "music",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ],
+   "seed": 1,
+   "steps": 32,
+   "cfg": 1.0,
+   "sampler_name": "dpm_2",
+   "scheduler": "sgm_uniform",
+   "denoise": 1.0
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "sample",
+    0
+   ],
+   "vae": [
+    "ckpt",
+    2
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "suprfox/yue2_cover",
+   "format": "flac"
+  }
+ }
+}

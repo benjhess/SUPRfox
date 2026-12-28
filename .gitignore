@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.venv/
+
+# Models, results and settings live in ~/SUPRfox and ~/.suprfox. On Windows and macOS a clone in the home folder
+# is that same folder (upper and lower case make no difference there), so the installation may end up in here.
+/ComfyUI/
+/venv/
+/data/
+/logs/
+/cache/
+*.safetensors
+*.ckpt
+*.gguf
+*.part
+*.log
+.env

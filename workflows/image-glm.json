@@ -1,0 +1,39 @@
+{
+ "res": {
+  "class_type": "ResolutionSelector",
+  "inputs": {
+   "aspect_ratio": "16:9 (Widescreen)",
+   "megapixels": 1.0,
+   "multiple": 32
+  }
+ },
+ "sampler": {
+  "class_type": "SuprfoxGLMImage",
+  "inputs": {
+   "model": "GLM-Image",
+   "prompt": "PROMPT",
+   "width": [
+    "res",
+    0
+   ],
+   "height": [
+    "res",
+    1
+   ],
+   "steps": 50,
+   "guidance": 1.5,
+   "seed": 1,
+   "batch_size": 1
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "sampler",
+    0
+   ],
+   "filename_prefix": "suprfox/glm_t2i"
+  }
+ }
+}

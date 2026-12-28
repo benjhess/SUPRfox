@@ -1,0 +1,88 @@
+{
+ "src": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "part.mp4"
+  },
+  "_meta": {
+   "title": "Source Video"
+  }
+ },
+ "srcc": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "src",
+    0
+   ]
+  }
+ },
+ "mi": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "start_00.png"
+  },
+  "_meta": {
+   "title": "Start Mask"
+  }
+ },
+ "m0": {
+  "class_type": "ImageToMask",
+  "inputs": {
+   "image": [
+    "mi",
+    0
+   ],
+   "channel": "red"
+  }
+ },
+ "mat": {
+  "class_type": "MatAnyone2",
+  "_meta": {
+   "title": "Matting"
+  },
+  "inputs": {
+   "src_video": [
+    "srcc",
+    0
+   ],
+   "mask_frame": 0,
+   "n_warmup": 10,
+   "foreground_MASK": [
+    "m0",
+    0
+   ],
+   "r_erode": 0,
+   "r_dilate": 0,
+   "max_internal_size": -1,
+   "max_mem_frames": 5,
+   "use_long_term": false
+  }
+ },
+ "cv": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "mat",
+    0
+   ],
+   "fps": 24.0,
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "cv",
+    0
+   ],
+   "filename_prefix": "suprfox/vedit_matte_00",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

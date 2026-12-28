@@ -1,0 +1,110 @@
+{
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "minimax_music3_text_encoder_pruned_bf16.safetensors",
+   "type": "minimax",
+   "device": "default"
+  }
+ },
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "minimax_music3_dit_fp16.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "minimax_music3_dav.safetensors"
+  }
+ },
+ "music": {
+  "class_type": "MiniMaxMusic3TextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "caption": "STYLE",
+   "lyrics": "[Verse]\nThe harbor lights are fading\n\n[Chorus]\nSail on",
+   "seed": 1,
+   "max_duration": 120.0,
+   "cfg_scale": 1.7,
+   "top_k": 50
+  }
+ },
+ "neg": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "music",
+    0
+   ]
+  }
+ },
+ "latent": {
+  "class_type": "EmptyMiniMaxMusic3LatentAudio",
+  "inputs": {
+   "seconds": [
+    "music",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "sample": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "music",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    0
+   ],
+   "seed": 1,
+   "steps": 30,
+   "cfg": 1.7,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecodeAudioTiled",
+  "inputs": {
+   "samples": [
+    "sample",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "tile_size": 1536,
+   "overlap": 64
+  }
+ },
+ "save": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "suprfox/minimaxmusic3_music",
+   "format": "flac"
+  }
+ }
+}

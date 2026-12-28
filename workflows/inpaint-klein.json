@@ -1,0 +1,298 @@
+{
+ "unet": {
+  "inputs": {
+   "unet_name": "flux3-image-klein-bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Klein Model"
+  }
+ },
+ "clip": {
+  "inputs": {
+   "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+   "type": "flux3",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Klein Text Encoder"
+  }
+ },
+ "vae": {
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Klein VAE"
+  }
+ },
+ "pos": {
+  "inputs": {
+   "text": "PROMPT",
+   "clip": [
+    "clip",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "sampler": {
+  "inputs": {
+   "seed": 1,
+   "steps": 16,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "refs",
+    0
+   ],
+   "negative": [
+    "refs",
+    1
+   ],
+   "latent_image": [
+    "nmask",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "Sampler"
+  }
+ },
+ "decode": {
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "Decode"
+  }
+ },
+ "save": {
+  "inputs": {
+   "filename_prefix": "suprfox/klein_inpaint",
+   "images": [
+    "comp",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Save Image"
+  }
+ },
+ "refs": {
+  "inputs": {
+   "resolution": "resize",
+   "resolution.megapixels": 1.0,
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg_zero",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "images.image0": [
+    "ref0",
+    0
+   ]
+  },
+  "class_type": "ReferenceMultiLatent",
+  "_meta": {
+   "title": "References"
+  }
+ },
+ "neg_zero": {
+  "inputs": {
+   "conditioning": [
+    "pos",
+    0
+   ]
+  },
+  "class_type": "ConditioningZeroOut",
+  "_meta": {
+   "title": "Negative Zero"
+  }
+ },
+ "ref0": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.png"
+  },
+  "_meta": {
+   "title": "Reference 0"
+  }
+ },
+ "fit": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "ref0",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 16
+  }
+ },
+ "mimg": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "mask.png"
+  },
+  "_meta": {
+   "title": "Mask"
+  }
+ },
+ "mfit": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "mimg",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "fit",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "bilinear"
+  }
+ },
+ "mask": {
+  "class_type": "ImageToMask",
+  "inputs": {
+   "image": [
+    "mfit",
+    0
+   ],
+   "channel": "red"
+  }
+ },
+ "mgrow": {
+  "class_type": "GrowMask",
+  "inputs": {
+   "mask": [
+    "mask",
+    0
+   ],
+   "expand": 12,
+   "tapered_corners": true
+  }
+ },
+ "enclat": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "fit",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "nmask": {
+  "class_type": "SetLatentNoiseMask",
+  "inputs": {
+   "samples": [
+    "enclat",
+    0
+   ],
+   "mask": [
+    "mgrow",
+    0
+   ]
+  }
+ },
+ "mblur": {
+  "class_type": "ImageBlur",
+  "inputs": {
+   "image": [
+    "mgrow",
+    0
+   ],
+   "blur_radius": 12,
+   "sigma": 6.0
+  }
+ },
+ "msoft": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "mblur",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "ref0",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "bilinear"
+  }
+ },
+ "resfull": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "decode",
+    0
+   ],
+   "resize_type": "match size",
+   "resize_type.match": [
+    "ref0",
+    0
+   ],
+   "resize_type.crop": "disabled",
+   "scale_method": "lanczos"
+  }
+ },
+ "comp": {
+  "class_type": "ImageCompositeMasked",
+  "inputs": {
+   "destination": [
+    "ref0",
+    0
+   ],
+   "source": [
+    "resfull",
+    0
+   ],
+   "x": 0,
+   "y": 0,
+   "resize_source": false,
+   "mask": [
+    "msoft",
+    0
+   ]
+  }
+ }
+}
