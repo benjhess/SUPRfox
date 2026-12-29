@@ -145,7 +145,8 @@ class Tiers(unittest.TestCase):
 
     def test_restricted_packs_are_not_called_free(self):
         """The text encoder of klein is free, the pack is not."""
-        with mock.patch.object(models, "say") as say, mock.patch.object(models, "state", return_value="missing"):
+        with mock.patch.object(models, "say") as say, mock.patch.object(models, "state", return_value="missing"), \
+                mock.patch.object(hardware, "ram_gb", lambda: 64):          # with little memory there is a note about each pack at the end
             models.print_plan(models.plan(["zimage-turbo", "klein"], 8), 8)
         text = "\n".join(c.args[0] for c in say.call_args_list if c.args)
         free = text.split("Licenses that allow commercial use:")[1]
