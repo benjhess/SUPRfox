@@ -344,7 +344,7 @@ class Server(unittest.TestCase):
         env, server = self.second("long")
         self.assertEqual((history()["total"], os.path.getsize(os.path.join(data, first + ".broken"))), (1198, 5000), "what cannot be read is kept, and the rest is there")
         self.call("/api/jobs/job0001697/hide", {}, url=env["SUPRFOX_URL"])
-        until(lambda: read(new)[-3].get("hidden"))
+        until(lambda: {j["id"]: j for j in read(new)}["job0001697"].get("hidden"))         # by its name: on Windows the doubled ones are still in the file until then
         self.assertEqual([j["id"] for j in read(second) + read(new)], ["job%07d" % n for n in range(500, 1700)], "nobody has moved")
         server.terminate()
         server.wait(10)
