@@ -49,7 +49,7 @@ python3 -m unittest discover -s tests -t .   # any Python with aiohttp, Pillow, 
 
 They need neither a GPU nor models. `tests/fake_comfy.py` plays ComfyUI: it knows all nodes and models (`tests/fixtures/nodes.json`), checks every graph against the real node definitions and returns small files. What is covered: every pack with nothing but its own files, what runs when nobody names a model, the decisions that depend on the memory of the computer, error messages, the server with its jobs, the timeline rules, the translations, the installer, and that the generated tables are current. The arithmetic of our own nodes needs PyTorch, those tests are skipped where it is missing.
 
-`.github/workflows/test.yml` runs them on Linux, macOS and Windows with every push.
+`.github/workflows/test.yml` runs them on Linux, macOS and Windows with every push. What fails is named on the page of the run.
 
 What tests cannot see is whether a result looks good. Changes to graphs need a real run and a look at the picture.
 
